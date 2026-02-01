@@ -3,6 +3,7 @@
 	"compilerOptions": {
 		"composite": false,
 		"incremental": false,
+		"incremental": false,
 		"types": ["node"],
 		"moduleDetection": "force"
 	},

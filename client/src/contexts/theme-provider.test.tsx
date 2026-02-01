@@ -15,7 +15,18 @@ vi.mock('@mui/material', async () => {
 describe('ThemeProvider', () => {
 	const wrapper = ({children}: {children: ReactNode}) => <ThemeProvider>{children}</ThemeProvider>;
 
-	it('should use system light theme when theme is system and prefers light', () => {
+	it('should reflect system dark theme when theme is system and prefers dark', () => {
+		vi.mocked(useMediaQuery).mockReturnValue(true); // prefers dark
+
+		const {result} = renderHook(() => useThemeContext(), {
+			wrapper,
+		});
+
+		expect(result.current.theme).toBe('system');
+		// The internal MUI theme would be dark, but context exposes the preference 'system'
+	});
+
+	it('should reflect system light theme when theme is system and prefers light', () => {
 		vi.mocked(useMediaQuery).mockReturnValue(false); // prefers light
 
 		const {result} = renderHook(() => useThemeContext(), {

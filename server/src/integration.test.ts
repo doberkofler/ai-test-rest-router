@@ -1,14 +1,38 @@
-import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
+import {describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll} from 'vitest';
 import request from 'supertest';
 import {createApp} from './app.ts';
 import {configService} from './services/config.service.ts';
 import {sessionService} from './services/session.service.ts';
 import {SHARED_CONSTANTS} from '@shared/logic';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const API_BASE = SHARED_CONSTANTS.API_BASE;
 const COOKIE_NAME = SHARED_CONSTANTS.COOKIE_NAME;
 
 describe('Modular Server API - Detailed', () => {
+	const distPath = path.join(__dirname, '../../client/dist');
+	const indexPath = path.join(distPath, 'index.html');
+	let createdDist = false;
+
+	beforeAll(() => {
+		if (!fs.existsSync(distPath)) {
+			fs.mkdirSync(distPath, {recursive: true});
+			createdDist = true;
+		}
+		if (!fs.existsSync(indexPath)) {
+			fs.writeFileSync(indexPath, '<html><body>SPA Fallback</body></html>');
+		}
+	});
+
+	afterAll(() => {
+		if (createdDist) {
+			fs.rmSync(distPath, {recursive: true, force: true});
+		}
+	});
+
 	beforeEach(() => {
 		vi.useFakeTimers();
 	});

@@ -4,3 +4,8 @@
 **/node_modules/
 /artifacts/
 **/.vscode/
+**/*.tsbuildinfo
+**/coverage/
+**/__screenshots__/
+**/test-results/
+**/playwright-report/
