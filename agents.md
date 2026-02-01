@@ -13,7 +13,7 @@ Always keep this file updated when the project changes.
 - **Format Check**: `npm run format:check` (runs `prettier --check .`)
 - **Build All**: `npm run build` (builds all workspaces)
 - **Test All**: `npm run test` (runs tests in all workspaces)
-- **Coverage All**: `npm run test:coverage` (enforces 85% coverage threshold)
+- **Coverage All**: `npm run test:coverage` (enforces 90% coverage threshold)
 - **E2E Tests**: `npm run test:e2e`
 
 ### Frontend (client/)
