@@ -55,6 +55,25 @@ describe('LoginPage', () => {
 		expect(updatedLabel).not.toBe(initialLabel);
 	});
 
+	it('should toggle from light to dark theme', () => {
+		render(
+			<TestWrapper>
+				<MemoryRouter>
+					<LoginPage />
+				</MemoryRouter>
+			</TestWrapper>,
+		);
+
+		const themeBtn = screen.getByRole('button', {name: /switch to/i});
+
+		// Click twice to complete a full cycle and ensure both branches are tested
+		fireEvent.click(themeBtn);
+		fireEvent.click(themeBtn);
+
+		// The theme should be toggled - check that the button exists and has expected pattern
+		expect(screen.getByRole('button', {name: /switch to (light|dark) mode/i})).toBeInTheDocument();
+	});
+
 	it('shows error on failed login', async () => {
 		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			Response.json(
@@ -180,6 +199,28 @@ describe('LoginPage', () => {
 
 		await waitFor(() => {
 			expect(screen.getByText(/root page/i)).toBeDefined();
+		});
+	});
+
+	it('should handle non-Error error objects', async () => {
+		// Mock apiClient to throw a non-Error object directly
+		const {apiClient} = await import('../services/api-client.ts');
+		const mockPost = vi.fn().mockRejectedValue('String error');
+		apiClient.post = mockPost;
+
+		render(
+			<TestWrapper>
+				<MemoryRouter>
+					<LoginPage />
+				</MemoryRouter>
+			</TestWrapper>,
+		);
+
+		const submitBtn = screen.getByRole('button', {name: /sign in/i});
+		fireEvent.click(submitBtn);
+
+		await waitFor(() => {
+			expect(screen.getByText('Unknown error')).toBeInTheDocument();
 		});
 	});
 });

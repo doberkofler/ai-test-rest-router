@@ -129,4 +129,76 @@ describe('apiClient', () => {
 			expect((error as ApiError).message).toBe('Unknown network error');
 		}
 	});
+
+	it('should log errors in non-test mode', async () => {
+		const originalEnv = import.meta.env.MODE;
+		// Mock non-test environment
+		Object.defineProperty(import.meta.env, 'MODE', {value: 'development', configurable: true});
+
+		const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
+
+		try {
+			await apiClient.get('/test');
+		} catch {
+			// Expected to throw
+		}
+
+		expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('API Request Failed:'), expect.any(Object));
+
+		// Restore
+		Object.defineProperty(import.meta.env, 'MODE', {value: originalEnv, configurable: true});
+		consoleSpy.mockRestore();
+	});
+
+	it('should handle response without clone method', async () => {
+		const mockResponse = {
+			ok: false,
+			status: 500,
+			json: vi.fn().mockResolvedValue({error: 'Server error'}),
+		} as unknown as Response;
+
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse);
+
+		try {
+			await apiClient.get('/test');
+		} catch (error) {
+			expect(error).toBeInstanceOf(ApiError);
+			expect((error as ApiError).status).toBe(500);
+			expect((error as ApiError).message).toBe('Server error');
+		}
+	});
+
+	it('should set Content-Type header when not present', async () => {
+		const mockResponse = {
+			ok: true,
+			status: 200,
+			json: vi.fn().mockResolvedValue({data: 'test'}),
+		} as unknown as Response;
+
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse);
+
+		const result = await apiClient.get('/test');
+		expect(result).toEqual({data: 'test'});
+	});
+
+	it('should handle response without clone method and using fallback clone', async () => {
+		const mockResponse = {
+			ok: false,
+			status: 500,
+			json: vi.fn().mockResolvedValue({error: 'Server error'}),
+			// Mock clone as undefined to test the fallback branch
+			clone: undefined,
+		} as unknown as Response;
+
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse);
+
+		try {
+			await apiClient.get('/test');
+		} catch (error) {
+			expect(error).toBeInstanceOf(ApiError);
+			expect((error as ApiError).status).toBe(500);
+			expect((error as ApiError).message).toBe('Server error');
+		}
+	});
 });

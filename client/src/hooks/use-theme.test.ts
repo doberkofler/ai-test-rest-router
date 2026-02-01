@@ -20,6 +20,12 @@ describe('useTheme', () => {
 		expect(result.current.theme).toBe('dark');
 	});
 
+	it('should load light theme from localStorage', () => {
+		localStorage.setItem('app-theme', 'light');
+		const {result} = renderHook(() => useTheme());
+		expect(result.current.theme).toBe('light');
+	});
+
 	it('should change theme and save to localStorage', () => {
 		const {result} = renderHook(() => useTheme());
 

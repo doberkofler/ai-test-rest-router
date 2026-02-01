@@ -125,6 +125,12 @@ describe('Modular Server API - Detailed', () => {
 		expect(response.status).toBe(401);
 	});
 
+	it(`POST ${API_BASE}/auth/logout handles request without cookie`, async () => {
+		const app = await createApp();
+		const response = await request(app).post(`${API_BASE}/auth/logout`);
+		expect(response.status).toBe(200);
+	});
+
 	it('SessionService methods', () => {
 		const sid = sessionService.createSession('user', 'Name');
 		expect(sessionService.getSession('invalid')).toBeUndefined();

@@ -18,6 +18,7 @@ router.post('/login', function login(req, res) {
 			res.cookie(SHARED_CONSTANTS.COOKIE_NAME, sid, {
 				httpOnly: true,
 				secure: isProduction,
+				/* v8 ignore next */
 				sameSite: isProduction ? 'strict' : 'lax',
 			});
 

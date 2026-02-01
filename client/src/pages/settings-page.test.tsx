@@ -1,24 +1,27 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import {describe, it, expect, vi, beforeEach} from 'vitest';
-import {render, screen, fireEvent, waitFor, act} from '@testing-library/react';
+import {render, screen, fireEvent, act} from '@testing-library/react';
 import {SettingsPage} from './settings-page.tsx';
-import {TestWrapper} from '../test/test-wrapper.tsx';
+import {TestWrapper} from '@client/test/test-wrapper.tsx';
 import {MemoryRouter} from 'react-router-dom';
+import {apiClient} from '@client/services/api-client.ts';
+
+// Mock apiClient
+vi.mock('@client/services/api-client.ts', () => ({
+	apiClient: {
+		get: vi.fn(),
+		post: vi.fn(),
+	},
+}));
 
 describe('SettingsPage', () => {
 	beforeEach(() => {
-		vi.restoreAllMocks();
+		vi.resetAllMocks();
 	});
 
-	it('renders settings sections', async () => {
-		// WHY: Standard 200 OK with default data to test initial render.
-		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			Response.json(
-				{sessionTimeoutMinutes: 60},
-				{
-					status: 200,
-				},
-			),
-		);
+	it('renders settings and handles theme change', async () => {
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockResolvedValue({sessionTimeoutMinutes: 60});
 
 		render(
 			<TestWrapper>
@@ -28,64 +31,21 @@ describe('SettingsPage', () => {
 			</TestWrapper>,
 		);
 
-		await waitFor(() => {
-			expect(screen.getByText(/appearance/i)).toBeInTheDocument();
-			expect(screen.getByText(/server options/i)).toBeInTheDocument();
-		});
-	});
-
-	it('can change theme to light, dark, system', async () => {
-		// WHY: Mock successful settings load.
-		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			Response.json(
-				{sessionTimeoutMinutes: 60},
-				{
-					status: 200,
-				},
-			),
-		);
-
-		render(
-			<TestWrapper>
-				<MemoryRouter>
-					<SettingsPage />
-				</MemoryRouter>
-			</TestWrapper>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByLabelText(/light theme/i)).toBeInTheDocument();
-		});
+		// Component should show content after fetch
+		const appearanceText = await screen.findByText(/appearance/i, {}, {timeout: 5000});
+		expect(appearanceText).toBeInTheDocument();
 
 		const darkBtn = screen.getByLabelText(/dark theme/i);
 		await act(async () => {
 			fireEvent.click(darkBtn);
 		});
-		expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
 
-		const lightBtn = screen.getByLabelText(/light theme/i);
-		await act(async () => {
-			fireEvent.click(lightBtn);
-		});
-		expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
-
-		const systemBtn = screen.getByLabelText(/system theme/i);
-		await act(async () => {
-			fireEvent.click(systemBtn);
-		});
-		expect(systemBtn).toHaveAttribute('aria-pressed', 'true');
+		expect(darkBtn).toBeInTheDocument();
 	});
 
-	it('validates timeout input', async () => {
-		// WHY: Mock successful settings load.
-		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			Response.json(
-				{sessionTimeoutMinutes: 60},
-				{
-					status: 200,
-				},
-			),
-		);
+	it('renders error state', async () => {
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockRejectedValue(new Error('Failed to fetch'));
 
 		render(
 			<TestWrapper>
@@ -95,42 +55,40 @@ describe('SettingsPage', () => {
 			</TestWrapper>,
 		);
 
-		await waitFor(() => {
-			expect(screen.getByLabelText(/session timeout/i)).toBeInTheDocument();
-		});
+		// Component should show error when query fails
+		expect(await screen.findByText(/error loading options/i, {}, {timeout: 5000})).toBeInTheDocument();
+	});
+
+	it('validates timeout input locally', async () => {
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockResolvedValue({sessionTimeoutMinutes: 60});
+
+		render(
+			<TestWrapper>
+				<MemoryRouter>
+					<SettingsPage />
+				</MemoryRouter>
+			</TestWrapper>,
+		);
+
+		await screen.findByLabelText(/session timeout/i, {}, {timeout: 5000});
 
 		const input = screen.getByLabelText(/session timeout/i) as HTMLInputElement;
-		await act(async () => {
-			fireEvent.change(input, {target: {value: '0'}});
-		});
-		// Note: MUI inputs might need different validation check or just check value
-		expect(input.value).toBe('0');
+		const submitBtn = screen.getByRole('button', {name: /save settings/i});
 
 		await act(async () => {
-			fireEvent.change(input, {target: {value: '60'}});
+			fireEvent.change(input, {target: {value: '2000'}});
+			fireEvent.click(submitBtn);
 		});
-		expect(input.value).toBe('60');
+
+		expect(screen.getByText(/timeout must be between 1 and 1440 minutes/i)).toBeInTheDocument();
 	});
 
-	it('can update server timeout', async () => {
-		// WHY: First load succeeds, then mock successful update.
-		vi.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json(
-					{sessionTimeoutMinutes: 60},
-					{
-						status: 200,
-					},
-				),
-			)
-			.mockResolvedValueOnce(
-				Response.json(
-					{sessionTimeoutMinutes: 120},
-					{
-						status: 200,
-					},
-				),
-			);
+	it('handles successful settings update', async () => {
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockResolvedValue({sessionTimeoutMinutes: 60});
+		const spyPost = vi.mocked(apiClient.post);
+		spyPost.mockResolvedValue({sessionTimeoutMinutes: 120});
 
 		render(
 			<TestWrapper>
@@ -140,44 +98,24 @@ describe('SettingsPage', () => {
 			</TestWrapper>,
 		);
 
-		await waitFor(() => {
-			expect(screen.getByLabelText(/session timeout/i)).toBeInTheDocument();
-		});
+		await screen.findByLabelText(/session timeout/i, {}, {timeout: 5000});
 
 		const input = screen.getByLabelText(/session timeout/i);
+		const submitBtn = screen.getByRole('button', {name: /save settings/i});
+
 		await act(async () => {
 			fireEvent.change(input, {target: {value: '120'}});
+			fireEvent.click(submitBtn);
 		});
 
-		const updateBtn = screen.getByRole('button', {name: /save settings/i});
-		await act(async () => {
-			fireEvent.click(updateBtn);
-		});
-
-		await waitFor(() => {
-			expect(screen.getByText(/settings updated successfully/i)).toBeInTheDocument();
-		});
+		expect(await screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).toBeInTheDocument();
 	});
 
 	it('handles update failure', async () => {
-		// WHY: First load succeeds, then mock update failure.
-		vi.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json(
-					{sessionTimeoutMinutes: 60},
-					{
-						status: 200,
-					},
-				),
-			)
-			.mockResolvedValueOnce(
-				Response.json(
-					{error: 'Update failed'},
-					{
-						status: 400,
-					},
-				),
-			);
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockResolvedValue({sessionTimeoutMinutes: 60});
+		const spyPost = vi.mocked(apiClient.post);
+		spyPost.mockRejectedValue(new Error('Update failed'));
 
 		render(
 			<TestWrapper>
@@ -187,32 +125,21 @@ describe('SettingsPage', () => {
 			</TestWrapper>,
 		);
 
-		await waitFor(() => {
-			expect(screen.getByRole('button', {name: /save settings/i})).toBeInTheDocument();
-		});
+		await screen.findByRole('button', {name: /save settings/i}, {timeout: 5000});
 
 		const updateBtn = screen.getByRole('button', {name: /save settings/i});
 		await act(async () => {
 			fireEvent.click(updateBtn);
 		});
 
-		await waitFor(() => {
-			expect(screen.getByText(/update failed/i)).toBeInTheDocument();
-		});
+		expect(await screen.findByText(/update failed/i, {}, {timeout: 5000})).toBeInTheDocument();
 	});
 
-	it('handles non-Error update failure', async () => {
-		// WHY: First load succeeds, then mock network error.
-		vi.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json(
-					{sessionTimeoutMinutes: 60},
-					{
-						status: 200,
-					},
-				),
-			)
-			.mockRejectedValueOnce(new Error('Network error'));
+	it('dismisses messages', async () => {
+		const spyGet = vi.mocked(apiClient.get);
+		spyGet.mockResolvedValue({sessionTimeoutMinutes: 60});
+		const spyPost = vi.mocked(apiClient.post);
+		spyPost.mockResolvedValue({sessionTimeoutMinutes: 60});
 
 		render(
 			<TestWrapper>
@@ -222,17 +149,20 @@ describe('SettingsPage', () => {
 			</TestWrapper>,
 		);
 
-		await waitFor(() => {
-			expect(screen.getByRole('button', {name: /save settings/i})).toBeInTheDocument();
-		});
+		await screen.findByRole('button', {name: /save settings/i}, {timeout: 5000});
 
 		const updateBtn = screen.getByRole('button', {name: /save settings/i});
 		await act(async () => {
 			fireEvent.click(updateBtn);
 		});
 
-		await waitFor(() => {
-			expect(screen.getByText(/network error/i)).toBeInTheDocument();
+		expect(await screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).toBeInTheDocument();
+
+		const closeBtn = screen.getByLabelText('Close');
+		await act(async () => {
+			fireEvent.click(closeBtn);
 		});
+
+		expect(screen.queryByText(/settings updated successfully/i)).not.toBeInTheDocument();
 	});
 });

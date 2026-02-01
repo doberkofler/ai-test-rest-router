@@ -53,6 +53,13 @@ describe('App Error Handling', () => {
 		expect(res.body.error).toContain('Not allowed by CORS');
 	});
 
+	it('createApp handles valid origin', async () => {
+		const app = await createApp();
+		// Trigger the origin callback with an allowed origin
+		const res = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
+		expect(res.status).toBe(200);
+	});
+
 	it('createApp handles express version load failure branch', async () => {
 		const {configService} = await import('./services/config.service.ts');
 		vi.spyOn(configService, 'getExpressVersion').mockResolvedValue('unknown');

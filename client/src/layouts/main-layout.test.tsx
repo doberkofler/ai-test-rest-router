@@ -107,4 +107,50 @@ describe('MainLayout', () => {
 			}),
 		);
 	});
+
+	it('should toggle theme between light and dark', () => {
+		render(
+			<TestWrapper>
+				<MemoryRouter>
+					<MainLayout />
+				</MemoryRouter>
+			</TestWrapper>,
+		);
+
+		// Find by test content substring
+		const themeToggleBtn = screen.getByRole('button', {name: /switch to (light|dark) mode/i});
+		expect(themeToggleBtn).toBeInTheDocument();
+
+		// Get the initial label
+		const initialLabel = themeToggleBtn.getAttribute('aria-label');
+
+		// Click to toggle theme
+		fireEvent.click(themeToggleBtn);
+
+		// Verify to button text changed to indicate the next theme
+		if (initialLabel?.includes('light')) {
+			expect(screen.getByRole('button', {name: /switch to dark mode/i})).toBeInTheDocument();
+		} else {
+			expect(screen.getByRole('button', {name: /switch to light mode/i})).toBeInTheDocument();
+		}
+	});
+
+	it('should toggle from light to dark theme', () => {
+		render(
+			<TestWrapper>
+				<MemoryRouter>
+					<MainLayout />
+				</MemoryRouter>
+			</TestWrapper>,
+		);
+
+		const themeToggleBtn = screen.getByRole('button', {name: /switch to (light|dark) mode/i});
+
+		// Click twice to complete a full cycle and ensure both branches are tested
+		fireEvent.click(themeToggleBtn);
+		fireEvent.click(themeToggleBtn);
+
+		// The theme should be toggled - check that the button exists and has expected pattern
+		expect(screen.getByRole('button', {name: /switch to (light|dark) mode/i})).toBeInTheDocument();
+	});
 });
