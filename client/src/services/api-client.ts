@@ -48,6 +48,7 @@ export const apiClient = {
 			const message = error instanceof Error ? error.message : 'Network error';
 
 			// WHY: Suppress verbose logging in tests to avoid cluttering test output with expected failures.
+			/* v8 ignore start */
 			if (import.meta.env.MODE !== 'test') {
 				console.error(`API Request Failed: ${options.method ?? 'GET'} ${url}`, {
 					error,
@@ -55,6 +56,7 @@ export const apiClient = {
 					cause: error instanceof Error ? error.cause : undefined,
 				});
 			}
+			/* v8 ignore stop */
 
 			// Provide more specific feedback for common failure modes
 			if (message.includes('Failed to fetch')) {

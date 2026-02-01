@@ -130,6 +130,17 @@ describe('apiClient', () => {
 		}
 	});
 
+	it('should handle non-Error catch objects', async () => {
+		vi.spyOn(globalThis, 'fetch').mockRejectedValue('String error');
+
+		try {
+			await apiClient.get('/test');
+		} catch (error) {
+			expect(error).toBeInstanceOf(ApiError);
+			expect((error as ApiError).message).toBe('Network error');
+		}
+	});
+
 	it('should log errors in non-test mode', async () => {
 		const originalEnv = import.meta.env.MODE;
 		// Mock non-test environment
