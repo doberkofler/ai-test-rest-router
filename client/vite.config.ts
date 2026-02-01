@@ -42,6 +42,7 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'json', 'html'],
+			reportsDirectory: '../artifacts/coverage/client',
 			thresholds: {
 				lines: 90,
 				functions: 90,

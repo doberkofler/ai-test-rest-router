@@ -6,7 +6,8 @@ export default defineConfig({
 	forbidOnly: !!process.env['CI'],
 	retries: process.env['CI'] ? 2 : 0,
 	workers: process.env['CI'] ? 1 : undefined,
-	reporter: 'html',
+	reporter: [['html', {outputFolder: './artifacts/e2e-report'}]],
+	outputDir: './artifacts/e2e-results',
 	timeout: 30 * 1000, // 30 seconds
 	use: {
 		baseURL: 'http://localhost:5173',
