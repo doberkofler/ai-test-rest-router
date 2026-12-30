@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method */
 import {describe, it, expect, vi, beforeEach} from 'vitest';
 import {render, screen, fireEvent, act} from '@testing-library/react';
 import {SettingsPage} from './settings-page.tsx';
@@ -56,7 +55,7 @@ describe('SettingsPage', () => {
 		);
 
 		// Component should show error when query fails
-		expect(await screen.findByText(/error loading options/i, {}, {timeout: 5000})).toBeInTheDocument();
+		await expect(screen.findByText(/error loading options/i, {}, {timeout: 5000})).resolves.toBeInTheDocument();
 	});
 
 	it('validates timeout input locally', async () => {
@@ -108,7 +107,7 @@ describe('SettingsPage', () => {
 			fireEvent.click(submitBtn);
 		});
 
-		expect(await screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).toBeInTheDocument();
+		await expect(screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).resolves.toBeInTheDocument();
 	});
 
 	it('handles update failure', async () => {
@@ -132,7 +131,7 @@ describe('SettingsPage', () => {
 			fireEvent.click(updateBtn);
 		});
 
-		expect(await screen.findByText(/update failed/i, {}, {timeout: 5000})).toBeInTheDocument();
+		await expect(screen.findByText(/update failed/i, {}, {timeout: 5000})).resolves.toBeInTheDocument();
 	});
 
 	it('dismisses messages', async () => {
@@ -156,7 +155,7 @@ describe('SettingsPage', () => {
 			fireEvent.click(updateBtn);
 		});
 
-		expect(await screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).toBeInTheDocument();
+		await expect(screen.findByText(/settings updated successfully/i, {}, {timeout: 5000})).resolves.toBeInTheDocument();
 
 		const closeBtn = screen.getByLabelText('Close');
 		await act(async () => {

@@ -1,7 +1,6 @@
-import React, {createContext, useContext, useMemo} from 'react';
+import {createContext, useContext, useMemo, type FC, type ReactNode} from 'react';
 import {ThemeProvider as MuiThemeProvider, createTheme, CssBaseline, useMediaQuery} from '@mui/material';
 import {useTheme} from '../hooks/use-theme.ts';
-import type {ReactNode} from 'react';
 
 type ThemeContextType = {
 	theme: 'light' | 'dark' | 'system';
@@ -21,7 +20,7 @@ type ThemeProviderProps = {
  * @param props.children - Children to be rendered.
  * @returns React component.
  */
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
+export const ThemeProvider: FC<ThemeProviderProps> = ({children}) => {
 	const {theme, setTheme} = useTheme();
 	const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
 
@@ -63,8 +62,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
 		});
 	}, [theme, prefersDarkMode]);
 
+	const contextValue = useMemo(() => ({theme, setTheme}), [theme, setTheme]);
+
 	return (
-		<ThemeContext.Provider value={{theme, setTheme}}>
+		<ThemeContext.Provider value={contextValue}>
 			<MuiThemeProvider theme={muiTheme}>
 				<CssBaseline />
 				{children}
@@ -77,8 +78,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({children}) => {
  * Hook to access the current theme context.
  * @returns The theme context.
  */
-// eslint-disable-next-line react-refresh/only-export-components
-export const useThemeContext = () => {
+export const useThemeContext = (): ThemeContextType => {
 	const context = useContext(ThemeContext);
 	/* v8 ignore start */
 	// WHY: Defensive type guard for context usage; technically unreachable if used correctly within the application tree.

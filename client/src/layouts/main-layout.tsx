@@ -14,6 +14,7 @@ import {
 	ListItemIcon,
 	ListItemText,
 	Tooltip,
+	type Theme,
 } from '@mui/material';
 import {
 	Menu as MenuIcon,
@@ -42,31 +43,27 @@ export const MainLayout: React.FC = () => {
 	const location = useLocation();
 	const [open, setOpen] = useState(true);
 
-	const handleLogout = () => {
-		apiClient
-			.post('/auth/logout')
-			.then(() => {
-				logout();
-				navigate('/login');
-			})
-			.catch((error: unknown) => {
-				// WHY: Suppress logging in tests to avoid cluttering test output with expected failures.
-				/* v8 ignore start */
-				if (import.meta.env.MODE !== 'test') {
-					console.error('Logout failed', error);
-				}
-				/* v8 ignore stop */
-				logout();
-				navigate('/login');
-			});
+	const handleLogout = async (): Promise<void> => {
+		try {
+			await apiClient.post('/auth/logout');
+		} catch (error: unknown) {
+			// WHY: Suppress logging in tests to avoid cluttering test output with expected failures.
+			/* v8 ignore start */
+			if (import.meta.env.MODE !== 'test') {
+				console.error('Logout failed', error);
+			}
+			/* v8 ignore stop */
+		}
+		logout();
+		await navigate('/login');
 	};
 
-	const toggleTheme = () => {
+	const toggleTheme = (): void => {
 		const nextTheme = theme === 'dark' ? 'light' : 'dark';
 		setTheme(nextTheme);
 	};
 
-	const toggleDrawer = () => {
+	const toggleDrawer = (): void => {
 		setOpen(!open);
 	};
 
@@ -76,7 +73,7 @@ export const MainLayout: React.FC = () => {
 		{text: 'Settings', icon: <SettingsIcon />, path: '/settings'},
 	];
 
-	const getPageTitle = () => {
+	const getPageTitle = (): string => {
 		const current = menuItems.find((item) => item.path === location.pathname);
 		// WHY: Defensive fallback if route is not in menuItems; usually 'App' or specific route title.
 		/* v8 ignore next */
@@ -88,19 +85,19 @@ export const MainLayout: React.FC = () => {
 			<AppBar
 				position="fixed"
 				sx={{
-					zIndex: (theme) => theme.zIndex.drawer + 1,
-					transition: (theme) =>
-						theme.transitions.create(['width', 'margin'], {
-							easing: theme.transitions.easing.sharp,
-							duration: theme.transitions.duration.leavingScreen,
+					zIndex: (muiTheme: Theme): number => muiTheme.zIndex.drawer + 1,
+					transition: (muiTheme: Theme): string =>
+						muiTheme.transitions.create(['width', 'margin'], {
+							easing: muiTheme.transitions.easing.sharp,
+							duration: muiTheme.transitions.duration.leavingScreen,
 						}),
 					...(open && {
 						marginLeft: drawerWidth,
 						width: `calc(100% - ${drawerWidth})`,
-						transition: (theme) =>
-							theme.transitions.create(['width', 'margin'], {
-								easing: theme.transitions.easing.sharp,
-								duration: theme.transitions.duration.enteringScreen,
+						transition: (muiTheme: Theme): string =>
+							muiTheme.transitions.create(['width', 'margin'], {
+								easing: muiTheme.transitions.easing.sharp,
+								duration: muiTheme.transitions.duration.enteringScreen,
 							}),
 					}),
 				}}
@@ -118,7 +115,12 @@ export const MainLayout: React.FC = () => {
 						</IconButton>
 					</Tooltip>
 					<Tooltip title="Logout">
-						<IconButton color="inherit" onClick={handleLogout}>
+						<IconButton
+							color="inherit"
+							onClick={(): void => {
+								void handleLogout();
+							}}
+						>
 							<LogoutIcon />
 						</IconButton>
 					</Tooltip>
@@ -128,16 +130,16 @@ export const MainLayout: React.FC = () => {
 				variant="permanent"
 				open={open}
 				sx={{
-					width: open ? drawerWidth : (theme) => theme.spacing(14),
+					width: open ? drawerWidth : (muiTheme: Theme): string => muiTheme.spacing(14),
 					flexShrink: 0,
 					whiteSpace: 'nowrap',
 					boxSizing: 'border-box',
 					'& .MuiDrawer-paper': {
-						width: open ? drawerWidth : (theme) => theme.spacing(14),
-						transition: (theme) =>
-							theme.transitions.create('width', {
-								easing: theme.transitions.easing.sharp,
-								duration: open ? theme.transitions.duration.enteringScreen : theme.transitions.duration.leavingScreen,
+						width: open ? drawerWidth : (muiTheme: Theme): string => muiTheme.spacing(14),
+						transition: (muiTheme: Theme): string =>
+							muiTheme.transitions.create('width', {
+								easing: muiTheme.transitions.easing.sharp,
+								duration: open ? muiTheme.transitions.duration.enteringScreen : muiTheme.transitions.duration.leavingScreen,
 							}),
 						overflowX: 'hidden',
 					},

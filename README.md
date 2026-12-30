@@ -6,7 +6,7 @@ A full-stack monorepo demonstrating a type-safe REST API implementation using Re
 
 ## 🏗 Architecture
 
-The project uses NPM Workspaces to manage three main packages:
+The project uses pnpm workspaces to manage three main packages:
 - **`client/`**: React 19 frontend with MUI and TanStack Query.
 - **`server/`**: Express 5.2 backend with native TypeScript execution.
 - **`shared/`**: Common logic, constants, and Zod schemas shared between frontend and backend.
@@ -16,38 +16,41 @@ The project uses NPM Workspaces to manage three main packages:
 
 ### Prerequisites
 - Node.js 24+
-- npm 10+
+- pnpm 12+
 
 ### Installation
 ```bash
-npm install
+pnpm install
 ```
 
 ### Development
 Start both the backend and frontend in development mode:
 ```bash
 # In separate terminals
-npm run dev -w server
-npm run dev -w client
+pnpm --filter server dev
+pnpm --filter client dev
 ```
 
 ## 🛠 Commands
 
 ### Root Workspace
-- `npm run ci`: Run full CI pipeline (lint, format, test, coverage, build, e2e).
-- `npm run build`: Build all workspaces.
-- `npm run test`: Run all unit and integration tests.
-- `npm run lint`: Lint the entire codebase.
+- `pnpm run verify`: Run the full verification pipeline (typecheck, lint, format, build, test, coverage, e2e).
+- `pnpm run typecheck`: Type-check all workspaces.
+- `pnpm run lint`: Lint the entire codebase with Oxlint.
+- `pnpm run format`: Format the codebase with Oxfmt.
+- `pnpm run format:check`: Check formatting with Oxfmt.
+- `pnpm run build`: Build all workspaces.
+- `pnpm run test`: Run all unit and integration tests.
 
 ### Workspace Specific
-- `npm run dev -w client`: Start Vite development server.
-- `npm run dev -w server`: Start Express development server with watch mode.
-- `npm run test -w client`: Run frontend tests.
-- `npm run test -w server`: Run backend tests.
+- `pnpm --filter client dev`: Start Vite development server.
+- `pnpm --filter server dev`: Start Express development server with watch mode.
+- `pnpm --filter client test`: Run frontend tests.
+- `pnpm --filter server test`: Run backend tests.
 
 ## 🧪 Testing & Quality
 - **Unit/Integration**: Vitest
 - **E2E**: Playwright
-- **Linting**: ESLint
-- **Formatting**: Prettier
+- **Linting**: Oxlint
+- **Formatting**: Oxfmt
 - **Coverage**: 100% on server and minimum 90% on client threshold enforced in CI.

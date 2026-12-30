@@ -1,6 +1,8 @@
 import {readFile, writeFile} from 'node:fs/promises';
-import {OptionsSchema, UserSchema} from '@shared/logic';
-import type {Options, User} from '@shared/logic';
+import {z} from 'zod';
+import {OptionsSchema, UserSchema, type Options, type User} from '@shared/logic';
+
+const PackageVersionSchema = z.object({version: z.string()});
 
 /**
  * Service for managing application configuration and user data.
@@ -14,14 +16,15 @@ class ConfigService {
 	 * @param path - URL to read.
 	 * @returns File content.
 	 */
-	async readLocalFile(path: URL | string) {
-		return readFile(path, 'utf8');
+	public async readLocalFile(path: URL | string): Promise<string> {
+		const content = await readFile(path, 'utf8');
+		return content;
 	}
 
 	/**
 	 * Loads configuration from JSON files.
 	 */
-	async loadConfig() {
+	public async loadConfig(): Promise<void> {
 		try {
 			const optionsData = await this.readLocalFile(new URL('../../data/options.json', import.meta.url));
 			this.options = OptionsSchema.parse(JSON.parse(optionsData));
@@ -43,7 +46,7 @@ class ConfigService {
 	 * Gets current options.
 	 * @returns Current options.
 	 */
-	getOptions(): Options {
+	public getOptions(): Options {
 		return this.options;
 	}
 
@@ -51,16 +54,16 @@ class ConfigService {
 	 * Updates and persists options.
 	 * @param newOptions - New options to save.
 	 */
-	async updateOptions(newOptions: Options) {
+	public async updateOptions(newOptions: Options): Promise<void> {
 		this.options = OptionsSchema.parse(newOptions);
-		await writeFile(new URL('../../data/options.json', import.meta.url), JSON.stringify(this.options, null, '\t'), 'utf8');
+		await writeFile(new URL('../../data/options.json', import.meta.url), `${JSON.stringify(this.options, null, '\t')}\n`, 'utf8');
 	}
 
 	/**
 	 * Gets all users.
 	 * @returns List of users.
 	 */
-	getUsers(): User[] {
+	public getUsers(): User[] {
 		return this.users;
 	}
 
@@ -69,10 +72,10 @@ class ConfigService {
 	 * @param path - URL to package.json.
 	 * @returns Version string.
 	 */
-	async getExpressVersion(path: URL) {
+	public async getExpressVersion(path: URL): Promise<string> {
 		try {
 			const data = await this.readLocalFile(path);
-			const pkg = JSON.parse(data) as {version: string};
+			const pkg = PackageVersionSchema.parse(JSON.parse(data));
 			return pkg.version;
 		} catch {
 			return 'unknown';

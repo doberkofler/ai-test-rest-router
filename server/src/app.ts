@@ -1,10 +1,8 @@
-import express, {json, static as serveStatic} from 'express';
-import type {Request, Response, NextFunction} from 'express';
+import express, {json, static as serveStatic, type Express, type NextFunction, type Request, type Response} from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import morgan from 'morgan';
 import {authRoutes} from './routes/auth.routes.ts';
 import {apiRoutes} from './routes/api.routes.ts';
@@ -12,13 +10,13 @@ import {configService} from './services/config.service.ts';
 import {sessionService} from './services/session.service.ts';
 import {SHARED_CONSTANTS} from '@shared/logic';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 
 /**
  * Creates and configures the Express application.
  * @returns Configured express application.
  */
-export async function createApp() {
+export const createApp = async (): Promise<Express> => {
 	const app = express();
 
 	// Load configuration
@@ -55,7 +53,7 @@ export async function createApp() {
 			origin: (origin, callback) => {
 				// WHY: Defensive fallback for server-to-server or non-browser requests (e.g. curl, internal jobs).
 				/* v8 ignore start */
-				if (!origin) {
+				if (origin === undefined || origin === '') {
 					callback(null, true);
 					return;
 				}
@@ -106,8 +104,8 @@ export async function createApp() {
 	app.use(serveStatic(clientPath));
 
 	// Use named function for coverage
-	const spaExclude = new RegExp(`^(?!${SHARED_CONSTANTS.API_BASE}).+`);
-	app.get(spaExclude, function spaFallback(_req: Request, res: Response) {
+	const spaExclude = new RegExp(`^(?!${SHARED_CONSTANTS.API_BASE}).+`, 'u');
+	app.get(spaExclude, (_req: Request, res: Response) => {
 		res.sendFile(path.join(clientPath, 'index.html'));
 	});
 
@@ -124,4 +122,4 @@ export async function createApp() {
 	});
 
 	return app;
-}
+};

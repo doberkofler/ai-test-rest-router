@@ -1,8 +1,10 @@
-import type {Request, Response, NextFunction} from 'express';
-import {sessionService} from '../services/session.service.ts';
-import type {Session} from '../services/session.service.ts';
+import {type Request, type Response, type NextFunction} from 'express';
+import {z} from 'zod';
+import {sessionService, type Session} from '../services/session.service.ts';
 import {configService} from '../services/config.service.ts';
 import {SHARED_CONSTANTS} from '@shared/logic';
+
+const CookieSchema = z.record(z.string(), z.string());
 
 /**
  * Authenticated request type.
@@ -20,9 +22,10 @@ export type AuthRequest = Request & {
  * @param res - Response.
  * @param next - Next function.
  */
-export const authGuard = (req: Request, res: Response, next: NextFunction) => {
-	const sid = (req.cookies as Record<string, string>)[SHARED_CONSTANTS.COOKIE_NAME];
-	if (!sid) {
+export const authGuard = (req: Request, res: Response, next: NextFunction): void => {
+	const cookies = CookieSchema.parse(req.cookies);
+	const sid = cookies[SHARED_CONSTANTS.COOKIE_NAME];
+	if (sid === undefined) {
 		res.status(401).json({error: 'Unauthorized'});
 		return;
 	}

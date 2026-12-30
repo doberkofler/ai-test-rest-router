@@ -25,7 +25,6 @@ describe('App Error Handling', () => {
 
 		const {configService} = await import('./services/config.service.ts');
 		vi.spyOn(configService, 'getOptions').mockImplementation(() => {
-			// eslint-disable-next-line @typescript-eslint/only-throw-error
 			throw {message: 'Unknown object error'};
 		});
 

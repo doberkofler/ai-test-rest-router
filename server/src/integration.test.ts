@@ -6,11 +6,10 @@ import {sessionService} from './services/session.service.ts';
 import {SHARED_CONSTANTS} from '@shared/logic';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const API_BASE = SHARED_CONSTANTS.API_BASE;
-const COOKIE_NAME = SHARED_CONSTANTS.COOKIE_NAME;
+const __dirname = import.meta.dirname;
+const {API_BASE} = SHARED_CONSTANTS;
+const {COOKIE_NAME} = SHARED_CONSTANTS;
 
 describe('Modular Server API - Detailed', () => {
 	const distPath = path.join(__dirname, '../../client/dist');

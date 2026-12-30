@@ -1,9 +1,8 @@
 import {describe, it, expect} from 'vitest';
 import request from 'supertest';
-import express, {json} from 'express';
+import express, {json, type Request, type Response} from 'express';
 import cookieParser from 'cookie-parser';
 import {randomUUID} from 'node:crypto';
-import type {Request, Response} from 'express';
 
 // Minimal mock of the auth logic for testing
 const app = express();
@@ -25,7 +24,7 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
 });
 
 app.get('/api/protected', (req, res) => {
-	const sid = (req.cookies as Record<string, string>)['sid'];
+	const {sid} = req.cookies as Record<string, string>;
 	if (sid && sessions.has(sid)) {
 		res.json({ok: true});
 	} else {
@@ -57,7 +56,9 @@ describe('Authentication System', () => {
 		const loginRes = await request(app).post('/api/auth/login').send({username: 'admin', password: 'secret'});
 
 		const cookie = loginRes.headers['set-cookie'];
-		if (!cookie) throw new Error('No cookie returned');
+		if (!cookie) {
+			throw new Error('No cookie returned');
+		}
 
 		const res = await request(app).get('/api/protected').set('Cookie', cookie);
 

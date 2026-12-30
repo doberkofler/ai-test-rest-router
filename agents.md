@@ -6,43 +6,45 @@ Always keep this file updated when the project changes.
 
 ## 🛠 Build, Lint, & Test Commands
 
-### Root Workspace (NPM Workspaces)
-- **Install All**: `npm install`
-- **CI**: `npm run ci` (lint, format:check, test, test:coverage, build, test:e2e)
-- **Lint All**: `npm run lint` (runs `eslint .` from root)
-- **Format Check**: `npm run format:check` (runs `prettier --check .`)
-- **Build All**: `npm run build` (builds all workspaces)
-- **Test All**: `npm run test` (runs tests in all workspaces)
-- **Coverage All**: `npm run test:coverage` (enforces 90% coverage threshold)
-- **E2E Tests**: `npm run test:e2e`
+### Root Workspace (pnpm Workspaces)
+- **Install All**: `pnpm install`
+- **Verify All**: `pnpm run verify` (typecheck, lint, format:check, build, test, test:coverage, test:e2e)
+- **Type Check**: `pnpm run typecheck`
+- **Lint All**: `pnpm run lint` (runs `oxlint` from root)
+- **Format**: `pnpm run format` (runs `oxfmt --write`)
+- **Format Check**: `pnpm run format:check` (runs `oxfmt --check`)
+- **Build All**: `pnpm run build` (builds all workspaces)
+- **Test All**: `pnpm run test` (runs tests in all workspaces)
+- **Coverage All**: `pnpm run test:coverage` (enforces 90% coverage threshold)
+- **E2E Tests**: `pnpm run test:e2e`
 
 ### Frontend (client/)
-- **Dev Server**: `npm run dev -w client`
-- **Build**: `npm run build -w client`
-- **Test**: `npm run test -w client`
-- **Coverage**: `npm run test:coverage -w client`
-- **Single Test**: `cd client && npx vitest run src/pages/login-page.test.tsx`
+- **Dev Server**: `pnpm --filter client dev`
+- **Build**: `pnpm --filter client build`
+- **Test**: `pnpm --filter client test`
+- **Coverage**: `pnpm --filter client test:coverage`
+- **Single Test**: `pnpm --filter client exec vitest run src/pages/login-page.test.tsx`
 
 ### Backend (server/)
-- **Dev**: `npm run dev -w server`
-- **Start**: `npm run start -w server`
-- **Test**: `npm run test -w server`
-- **Coverage**: `npm run test:coverage -w server`
-- **Single Test**: `cd server && npx vitest run src/auth.test.ts`
+- **Dev**: `pnpm --filter server dev`
+- **Start**: `pnpm --filter server start`
+- **Test**: `pnpm --filter server test`
+- **Coverage**: `pnpm --filter server test:coverage`
+- **Single Test**: `pnpm --filter server exec vitest run src/auth.test.ts`
 
 ### Shared (@shared/logic)
 - **Lint**: handled by root lint.
-- **Tests**: `npm run test -w shared` (placeholder)
+- **Tests**: `pnpm --filter @shared/logic test`
 
 ## 📐 Code Style & Conventions
 
 ### 1. General Principles
 - **Conciseness**: Avoid verbosity. Use semantic minimalism.
 - **Strict Typing**: No `any`. Use `zod` for all external data validation.
-- **Tabs**: Use tabs for indentation (as per `.prettierrc`).
+- **Tabs**: Use tabs for indentation (as per `oxc.config.ts`).
 - **Quotes**: Use single quotes.
 - **Semicolons**: Always use semicolons.
-- **Prettier Settings**:
+- **Oxfmt Settings**:
 	- `printWidth`: 160
 	- `useTabs`: true
 	- `singleQuote`: true
@@ -54,7 +56,7 @@ Always keep this file updated when the project changes.
   - Components/Classes: `PascalCase`
   - Variables/Functions/Files: `kebab-case` for files, `camelCase` for logic.
   - Constants: `SCREAMING_SNAKE_CASE` for global constants.
-- **Types vs Interfaces**: Prefer `type` for unions/aliases, `interface` for object structures.
+- **Types vs Interfaces**: Always prefer `type` to `interface`.
 - **Null Safety**: Use strict null checks. Prefer `null` over `undefined` for state.
 - **Type Assertions (`as`)**:
   - **Restrict Usage**: Avoid `as` assertions. Never use them for API responses, `JSON.parse`, or external data.
@@ -83,7 +85,7 @@ Always keep this file updated when the project changes.
 - **Session**: Memory-based `SessionService` with background cleanup.
 
 ### 7. Testing
-- **Unit/Integration**: Vitest 4 (client), Node Native Runner (server).
+- **Unit/Integration**: Vitest 5 (client, server, and shared).
 - **Browser Mode**: Client tests use `@vitest/browser-playwright` and run headless by default.
 - **E2E**: Playwright (in `e2e/` directory).
 - **Quality**: Ensure at least 90% test coverage for new features.
@@ -93,20 +95,20 @@ Always keep this file updated when the project changes.
 - **Server CORS**: The backend maintains a generalized CORS configuration as a fallback for non-proxied or cross-origin requests.
 
 ### 9. CI/CD
-- **GitHub Actions**: A CI workflow is configured in `.github/workflows/ci.yml` which runs `npm run ci` on every push and pull request to the `main` branch.
-- **Environment**: CI runs on Node 24 and includes Playwright browser installation.
+- **GitHub Actions**: A CI workflow is configured in `.github/workflows/ci.yml` which runs the pnpm verification steps on every push and pull request to the `main` branch.
+- **Environment**: CI runs on Node 24 with pnpm and includes Playwright browser installation.
 
 ---
 
 ## 🔍 Validation Protocol
 1. **Ambiguity**: Stop and ask if requirements are unclear.
 2. **Docs**: Only ISO, RFC, W3C, ECMA, and official vendor docs are authoritative.
-3. **Mandatory CI**: `npm run ci` **MUST** be executed and pass before declaring any task complete. No exceptions.
+3. **Mandatory CI**: `pnpm run verify` **MUST** be executed and pass before declaring any task complete. No exceptions.
 4. **Mandatory File Verification**: After **EVERY** file modification, the agent **MUST** execute the following sequence using **relative paths**:
-    - **Lint**: `npx eslint [relative_file_path]`
-    - **Type Check**: `npx tsc --noEmit` (within the affected workspace)
-    - **Format**: `npx prettier --write [relative_file_path]`
-    - **Test (Mandatory for test files)**: `npm run test -w [workspace] -- [relative_test_file_path]`
+    - **Lint**: `pnpm exec oxlint [relative_file_path]`
+    - **Type Check**: `pnpm exec tsc --noEmit` (within the affected workspace)
+    - **Format**: `pnpm exec oxfmt --write [relative_file_path]`
+    - **Test (Mandatory for test files)**: `pnpm --filter [workspace] test -- [relative_test_file_path]`
 5. **Performance & Hangs**:
     - **Baseline First**: Before changing configurations (parallelism, providers), establish a baseline by timing individual tests.
     - **Isolation**: Run test files/components one-by-one to pinpoint the exact bottleneck.

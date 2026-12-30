@@ -13,7 +13,7 @@ test.describe('Authentication Flow', () => {
 		await signInButton.click();
 
 		// Wait for landing page content
-		await page.waitForURL('http://localhost:5173/', {timeout: 10000});
+		await page.waitForURL('http://localhost:5173/', {timeout: 10_000});
 		await expect(page.getByText('Welcome to the SPA demonstration')).toBeVisible();
 
 		// Navigate to About

@@ -1,20 +1,18 @@
-import {Router} from 'express';
-import type {Response} from 'express';
+import express, {type Request, type Response} from 'express';
+import {z} from 'zod';
 import {OptionsSchema} from '@shared/logic';
 import {configService} from '../services/config.service.ts';
-import {authGuard} from '../middleware/auth.middleware.ts';
-import type {AuthRequest} from '../middleware/auth.middleware.ts';
+import {authGuard, type AuthRequest} from '../middleware/auth.middleware.ts';
 
-const router = Router();
+const router = express.Router();
 
 // Apply authGuard to all routes in this router
 router.use(authGuard);
 
-router.get('/info', function getInfo(req: AuthRequest, res: Response) {
-	const session = req.session;
-
-	const startTimestamp = req.app.get('START_TIMESTAMP') as string;
-	const expressVersion = req.app.get('EXPRESS_VERSION') as string;
+router.get('/info', (req: AuthRequest, res: Response): void => {
+	const {session} = req;
+	const startTimestamp = z.string().parse(req.app.get('START_TIMESTAMP'));
+	const expressVersion = z.string().parse(req.app.get('EXPRESS_VERSION'));
 
 	res.json({
 		startTimestamp,
@@ -29,11 +27,11 @@ router.get('/info', function getInfo(req: AuthRequest, res: Response) {
 	});
 });
 
-router.get('/options', function getOptions(_req, res) {
+router.get('/options', (_req: Request, res: Response): void => {
 	res.json(configService.getOptions());
 });
 
-router.post('/options', async function updateOptions(req, res) {
+const updateOptions = async (req: Request, res: Response): Promise<void> => {
 	try {
 		const newOptions = OptionsSchema.parse(req.body);
 		await configService.updateOptions(newOptions);
@@ -41,6 +39,10 @@ router.post('/options', async function updateOptions(req, res) {
 	} catch {
 		res.status(400).json({error: 'Bad request'});
 	}
+};
+
+router.post('/options', (req: Request, res: Response): void => {
+	void updateOptions(req, res);
 });
 
 export const apiRoutes = router;

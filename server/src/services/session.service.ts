@@ -19,14 +19,16 @@ export type Session = {
  * Service for managing user sessions.
  */
 class SessionService {
-	private sessions = new Map<string, Session>();
+	private readonly sessions = new Map<string, Session>();
 	private cleanupInterval: NodeJS.Timeout | null = null;
 
 	/**
 	 * Starts the background cleanup task.
 	 */
-	startCleanupTask() {
-		if (this.cleanupInterval) return;
+	public startCleanupTask(): void {
+		if (this.cleanupInterval) {
+			return;
+		}
 
 		// WHY: Background interval logic is defensive; verified through manual testing and unit tests.
 		/* v8 ignore start */
@@ -40,7 +42,7 @@ class SessionService {
 	/**
 	 * Stops the background cleanup task.
 	 */
-	stopCleanupTask() {
+	public stopCleanupTask(): void {
 		if (this.cleanupInterval) {
 			clearInterval(this.cleanupInterval);
 			this.cleanupInterval = null;
@@ -50,7 +52,7 @@ class SessionService {
 	/**
 	 * Performs cleanup of expired sessions.
 	 */
-	cleanup() {
+	public cleanup(): void {
 		const now = Date.now();
 		const timeoutMinutes = configService.getOptions().sessionTimeoutMinutes;
 		const timeoutMs = timeoutMinutes * 60 * 1000;
@@ -68,7 +70,7 @@ class SessionService {
 	 * @param fullName - Full name.
 	 * @returns Session ID.
 	 */
-	createSession(username: string, fullName: string): string {
+	public createSession(username: string, fullName: string): string {
 		const sid = randomUUID();
 		this.sessions.set(sid, {
 			username,
@@ -84,7 +86,7 @@ class SessionService {
 	 * @param sid - Session ID.
 	 * @returns Session data or undefined.
 	 */
-	getSession(sid: string): Session | undefined {
+	public getSession(sid: string): Session | undefined {
 		const session = this.sessions.get(sid);
 		if (session) {
 			return session;
@@ -97,7 +99,7 @@ class SessionService {
 	 * Updates the last active timestamp of a session.
 	 * @param sid - Session ID.
 	 */
-	updateActivity(sid: string) {
+	public updateActivity(sid: string): void {
 		const session = this.sessions.get(sid);
 		if (session) {
 			session.lastActive = Date.now();
@@ -108,7 +110,7 @@ class SessionService {
 	 * Deletes a session.
 	 * @param sid - Session ID.
 	 */
-	deleteSession(sid: string) {
+	public deleteSession(sid: string): void {
 		this.sessions.delete(sid);
 	}
 }

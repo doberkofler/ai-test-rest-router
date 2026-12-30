@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {type FC, type SubmitEvent, useState} from 'react';
 import {useAuth} from '../contexts/auth-context.ts';
 import {useThemeContext} from '../contexts/theme-provider.tsx';
 import {useNavigate, useLocation} from 'react-router-dom';
@@ -12,11 +12,15 @@ const LoginResponseSchema = z.object({
 	fullName: z.string(),
 });
 
+const LoginLocationStateSchema = z.object({
+	from: z.object({pathname: z.string()}).optional(),
+});
+
 /**
  * Login page component with MUI styling.
  * @returns React component.
  */
-export const LoginPage: React.FC = () => {
+export const LoginPage: FC = () => {
 	const [username, setUsername] = useState('admin');
 	const [password, setPassword] = useState('secret');
 	const [error, setError] = useState<string | null>(null);
@@ -25,34 +29,37 @@ export const LoginPage: React.FC = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 
-	// WHY: useLocation().state is typed as any; narrowing to expected structure for redirect logic.
-	const state = location.state as {from?: {pathname: string}} | null;
-	const from = state?.from?.pathname ?? '/';
+	const parsedState = LoginLocationStateSchema.safeParse(location.state);
+	const from = parsedState.success ? (parsedState.data.from?.pathname ?? '/') : '/';
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
+	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
+		event.preventDefault();
 		setError(null);
 
-		apiClient
-			.post('/auth/login', {username, password}, LoginResponseSchema)
-			.then((user) => {
+		try {
+			const user = await apiClient.post('/auth/login', {username, password}, LoginResponseSchema);
+			if (user !== undefined) {
 				login(user);
-				navigate(from, {replace: true});
-			})
-			.catch((error_: unknown) => {
-				if (error_ instanceof Error) {
-					setError(error_.message);
-				} else {
-					// WHY: Defensive catch-all for non-standard error objects.
-					/* v8 ignore next 2 */
-					setError('Unknown error');
-				}
-			});
+				await navigate(from, {replace: true});
+			}
+		} catch (error_: unknown) {
+			if (error_ instanceof Error) {
+				setError(error_.message);
+			} else {
+				// WHY: Defensive catch-all for non-standard error objects.
+				/* v8 ignore next 2 */
+				setError('Unknown error');
+			}
+		}
 	};
 
-	const toggleTheme = () => {
+	const toggleTheme = (): void => {
 		const nextTheme = theme === 'dark' ? 'light' : 'dark';
 		setTheme(nextTheme);
+	};
+
+	const submitForm = (event: SubmitEvent<HTMLFormElement>): void => {
+		void handleSubmit(event);
 	};
 
 	return (
@@ -71,12 +78,12 @@ export const LoginPage: React.FC = () => {
 					{theme === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
 				</IconButton>
 			</Tooltip>
-			<Card component="form" onSubmit={handleSubmit} sx={{minWidth: 320, p: 2}}>
+			<Card component="form" onSubmit={submitForm} sx={{minWidth: 320, p: 2}}>
 				<CardContent>
 					<Typography variant="h5" component="h2" gutterBottom align="center">
 						Login
 					</Typography>
-					{error && (
+					{error !== null && (
 						<Alert severity="error" sx={{mb: 2}}>
 							{error}
 						</Alert>

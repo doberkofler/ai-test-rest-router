@@ -1,7 +1,6 @@
-import React, {useState} from 'react';
+import {type FC, type MouseEvent, type SubmitEvent, useState} from 'react';
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
-import {OptionsSchema} from '@shared/logic';
-import type {Options} from '@shared/logic';
+import {OptionsSchema, type Options} from '@shared/logic';
 import {useThemeContext} from '@client/contexts/theme-provider.tsx';
 import {
 	Typography,
@@ -20,19 +19,21 @@ import {
 import {Brightness4 as Brightness4Icon, Brightness7 as Brightness7Icon, Computer as ComputerIcon} from '@mui/icons-material';
 import {apiClient} from '@client/services/api-client.ts';
 
-const fetchOptions = async (): Promise<Options> => {
-	return apiClient.get('/options', OptionsSchema);
+const fetchOptions = async (): Promise<Options | undefined> => {
+	const options = await apiClient.get('/options', OptionsSchema);
+	return options;
 };
 
-const updateOptions = async (newOptions: Options): Promise<Options> => {
-	return apiClient.post('/options', newOptions, OptionsSchema);
+const updateOptions = async (newOptions: Options): Promise<Options | undefined> => {
+	const options = await apiClient.post('/options', newOptions, OptionsSchema);
+	return options;
 };
 
 /**
  * Settings page component for modifying application preferences using MUI.
  * @returns React component.
  */
-export const SettingsPage: React.FC = () => {
+export const SettingsPage: FC = () => {
 	const queryClient = useQueryClient();
 	const {theme, setTheme} = useThemeContext();
 	const {
@@ -49,50 +50,52 @@ export const SettingsPage: React.FC = () => {
 
 	// Sync local state when options are fetched
 	const [lastSyncedOptions, setLastSyncedOptions] = useState<Options | null>(null);
-	if (currentOptions && currentOptions !== lastSyncedOptions) {
+	if (currentOptions !== undefined && currentOptions !== lastSyncedOptions) {
 		setTimeoutInput(currentOptions.sessionTimeoutMinutes.toString());
 		setLastSyncedOptions(currentOptions);
 	}
 
 	const mutation = useMutation({
 		mutationFn: updateOptions,
-		onSuccess: (data) => {
+		onSuccess: (data): void => {
 			void queryClient.setQueryData(['options'], data);
 			setMessage({type: 'success', text: 'Settings updated successfully'});
 		},
-		onError: (error_) => {
+		onError: (error_): void => {
 			setMessage({type: 'error', text: error_ instanceof Error ? error_.message : 'Update failed'});
 		},
 	});
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
+	const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
+		event.preventDefault();
 		const minutes = Number.parseInt(timeoutInput, 10);
-		if (!timeoutInput || Number.isNaN(minutes) || minutes < 1 || minutes > 1440) {
+		if (timeoutInput === '' || Number.isNaN(minutes) || minutes < 1 || minutes > 1440) {
 			setMessage({type: 'error', text: 'Timeout must be between 1 and 1440 minutes'});
 			return;
 		}
 		mutation.mutate({sessionTimeoutMinutes: minutes});
 	};
 
-	const handleThemeChange = (_event: React.MouseEvent<HTMLElement>, newTheme: 'light' | 'dark' | 'system' | null) => {
+	const handleThemeChange = (_event: MouseEvent<HTMLElement>, newTheme: 'light' | 'dark' | 'system' | null): void => {
 		if (newTheme !== null) {
 			setTheme(newTheme);
 		}
 	};
 
-	if (isLoading)
+	if (isLoading) {
 		return (
 			<Box sx={{display: 'flex', justifyContent: 'center', p: 4}}>
 				<CircularProgress />
 			</Box>
 		);
-	if (error)
+	}
+	if (error) {
 		return (
 			<Alert severity="error" sx={{m: 2}}>
 				Error loading options
 			</Alert>
 		);
+	}
 
 	return (
 		<Box>
@@ -100,7 +103,7 @@ export const SettingsPage: React.FC = () => {
 				Settings
 			</Typography>
 
-			{message && (
+			{message !== null && (
 				<Alert
 					severity={message.type}
 					sx={{mb: 3}}

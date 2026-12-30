@@ -1,5 +1,14 @@
 import {describe, it, expect} from 'vitest';
-import {UserSchema, OptionsSchema, LoginSchema, ServerInfoSchema, ApiErrorSchema, HealthResponseSchema, ServerEnvSchema, ClientEnvSchema} from './schemas.ts';
+import {
+	UserSchema,
+	OptionsSchema,
+	LoginSchema,
+	ServerInfoSchema,
+	ApiErrorSchema,
+	HealthResponseSchema,
+	ServerEnvironmentSchema,
+	ClientEnvironmentSchema,
+} from './schemas.ts';
 
 describe('Shared Schemas', () => {
 	describe('UserSchema', () => {
@@ -75,25 +84,25 @@ describe('Shared Schemas', () => {
 		});
 	});
 
-	describe('ServerEnvSchema', () => {
-		it('should validate and transform server env', () => {
-			const env = {PORT: '4000', NODE_ENV: 'production'};
-			expect(ServerEnvSchema.parse(env)).toEqual({PORT: 4000, NODE_ENV: 'production'});
+	describe('ServerEnvironmentSchema', () => {
+		it('should validate and transform server environment', () => {
+			const environment = {PORT: '4000', NODE_ENV: 'production'};
+			expect(ServerEnvironmentSchema.parse(environment)).toEqual({PORT: 4000, NODE_ENV: 'production'});
 		});
 
 		it('should use defaults', () => {
-			expect(ServerEnvSchema.parse({})).toEqual({PORT: 3000, NODE_ENV: 'development'});
+			expect(ServerEnvironmentSchema.parse({})).toEqual({PORT: 3000, NODE_ENV: 'development'});
 		});
 	});
 
-	describe('ClientEnvSchema', () => {
-		it('should validate valid client env', () => {
-			const env = {VITE_API_URL: 'http://localhost:3000'};
-			expect(ClientEnvSchema.parse(env)).toEqual(env);
+	describe('ClientEnvironmentSchema', () => {
+		it('should validate valid client environment', () => {
+			const environment = {VITE_API_URL: 'http://localhost:3000'};
+			expect(ClientEnvironmentSchema.parse(environment)).toEqual(environment);
 		});
 
 		it('should reject invalid URL', () => {
-			expect(() => ClientEnvSchema.parse({VITE_API_URL: 'not-a-url'})).toThrow();
+			expect(() => ClientEnvironmentSchema.parse({VITE_API_URL: 'not-a-url'})).toThrow();
 		});
 	});
 });

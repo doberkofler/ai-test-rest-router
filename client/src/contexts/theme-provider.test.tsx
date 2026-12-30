@@ -2,7 +2,7 @@ import {describe, it, expect, vi} from 'vitest';
 import {renderHook} from '@testing-library/react';
 import {useThemeContext, ThemeProvider} from './theme-provider.tsx';
 import {useMediaQuery} from '@mui/material';
-import type {ReactNode} from 'react';
+import {type ReactNode} from 'react';
 
 vi.mock('@mui/material', async () => {
 	const actual = await vi.importActual('@mui/material');
