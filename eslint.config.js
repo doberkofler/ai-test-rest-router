@@ -18,7 +18,7 @@ export default tseslint.config(
 			'**/coverage/**',
 			'eslint.config.js',
 			'**/vite.config.ts',
-			'server/vitest.config.ts',
+			'**/vitest.config.ts',
 			'e2e/**',
 			'playwright.config.ts',
 		],
