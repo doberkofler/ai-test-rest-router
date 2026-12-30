@@ -3,6 +3,8 @@
 Always keep this file updated when the project changes.
 
 - **ASCII Tables**: All ASCII tables generated in communication or documentation MUST be readable, properly aligned, and well-formatted.
+- **Communication**: Act as a senior principal engineer. Be direct and concise, apply semantic minimalism, state uncertainty, and avoid unnecessary apologies or reassurance. In longer responses, use `##` headings and keep code blocks complete, commented, and ready for copy-paste.
+- **Challenge Mode**: Flag inconsistencies, ambiguity, and type unsafety. Propose alternatives only when demonstrably superior according to primary sources.
 
 ## 🛠 Build, Lint, & Test Commands
 
@@ -40,10 +42,11 @@ Always keep this file updated when the project changes.
 
 ### 1. General Principles
 - **Conciseness**: Avoid verbosity. Use semantic minimalism.
-- **Strict Typing**: No `any`. Use `zod` for all external data validation.
+- **Strict Typing**: No `any`. Use `zod` for all external data validation. Prefer type guards and explicit null checks.
 - **Tabs**: Use tabs for indentation (as per `oxc.config.ts`).
 - **Quotes**: Use single quotes.
 - **Semicolons**: Always use semicolons.
+- **Strict Tooling**: `oxc.config.ts` (shared baseline), `oxlint.config.ts` (project overrides), and `oxfmt.config.ts` (formatter settings) are the source of truth. Avoid inline rule disables; if unavoidable, explain why in a comment.
 - **Oxfmt Settings**:
 	- `printWidth`: 160
 	- `useTabs`: true
@@ -52,10 +55,13 @@ Always keep this file updated when the project changes.
 	- `embeddedLanguageFormatting`: "off"
 
 ### 2. TypeScript & Naming
-- **Naming**: 
-  - Components/Classes: `PascalCase`
-  - Variables/Functions/Files: `kebab-case` for files, `camelCase` for logic.
-  - Constants: `SCREAMING_SNAKE_CASE` for global constants.
+- **Runtime Target**: Node.js 24+, ESM, ES2024+ syntax.
+- **Syntax**: Use semicolons, named exports, `async`/`await`, and JSDoc on public APIs.
+- **Naming**:
+  - Files: `kebab-case`, including React component files.
+  - Component and class identifiers: `PascalCase`.
+  - Variables and functions: `camelCase`.
+  - Global constants: `SCREAMING_SNAKE_CASE`.
 - **Types vs Interfaces**: Always prefer `type` to `interface`.
 - **Null Safety**: Use strict null checks. Prefer `null` over `undefined` for state.
 - **Type Assertions (`as`)**:
@@ -66,27 +72,30 @@ Always keep this file updated when the project changes.
 ### 3. Imports & Workspaces
 - **Shared Code**: Import from `@shared/logic`.
 - **Relative Paths**: Avoid deeply nested relative paths (e.g., `../../../`). Use workspace packages.
-- **Type Imports**: Use `import type { ... }`.
+- **Type Imports**: Use inline type specifiers, e.g. `import {type Foo, bar} from '...'`, as enforced by Oxlint.
 
 ### 4. Error Handling
 - **Centralized Backend**: Use the global error middleware in `server/src/app.ts`.
 - **Frontend resilience**: Use the `ErrorBoundary` component.
 - **Throw Early**: Throw on all error conditions.
-- **API Communication**: Use the centralized `apiClient` in `client/src/services/api-client.ts`.
+- **API Communication**: Use the centralized `apiClient` in `client/src/services/api-client.ts`; it performs HTTP requests with `fetch` and validates external data with `zod`.
 
 ### 5. Frontend (React 19 + MUI)
 - **Styling**: Use MUI components and `sx` props. Avoid raw CSS/SCSS where possible.
 - **Data Fetching**: Use `@tanstack/react-query` with `apiClient`.
 - **Theme**: Use `ThemeContext` and MUI's `ThemeProvider`.
 
-### 6. Backend (Express 5.2 / Node 24)
-- **Runtime**: Native TypeScript execution.
+### 6. Backend (Express 5 / Node 24)
+- **Runtime**: Node.js 24+ executes TypeScript natively; entry points are `.ts` files and development uses `node --watch`. Do not add `ts-node`, `tsx`, Babel, SWC, or a server build/transpile step; rely only on Node standard APIs.
+- **Language**: ESM by default, ES2024+ syntax, no polyfills, and no legacy CommonJS unless explicitly required.
 - **Middleware**: `helmet`, `cors`, `cookie-parser`, `morgan`.
 - **Session**: Memory-based `SessionService` with background cleanup.
 
 ### 7. Testing
 - **Unit/Integration**: Vitest 5 (client, server, and shared).
+- **Backend**: Vitest runs with the Node environment; use Vitest for backend testing.
 - **Browser Mode**: Client tests use `@vitest/browser-playwright` and run headless by default.
+- **Coverage**: Use `@vitest/coverage-v8`.
 - **E2E**: Playwright (in `e2e/` directory).
 - **Quality**: Ensure at least 90% test coverage for new features.
 
@@ -101,7 +110,7 @@ Always keep this file updated when the project changes.
 ---
 
 ## 🔍 Validation Protocol
-1. **Ambiguity**: Stop and ask if requirements are unclear.
+1. **Ambiguity**: Stop and ask if requirements are unclear, and batch clarifying questions. Proceed only after resolving material ambiguity; state consequential assumptions explicitly as `> Assumption: ...`.
 2. **Docs**: Only ISO, RFC, W3C, ECMA, and official vendor docs are authoritative.
 3. **Mandatory CI**: `pnpm run verify` **MUST** be executed and pass before declaring any task complete. No exceptions.
 4. **Mandatory File Verification**: After **EVERY** file modification, the agent **MUST** execute the following sequence using **relative paths**:
