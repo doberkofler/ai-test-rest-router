@@ -1,8 +1,8 @@
-# Test REST Router
+# example-react-express
 
-![CI Status](https://github.com/doberkofler/ai-test-rest-router/actions/workflows/ci.yml/badge.svg)
+![CI Status](https://github.com/doberkofler/example-react-express/actions/workflows/ci.yml/badge.svg)
 
-A full-stack monorepo demonstrating a type-safe REST API implementation using React 19, Express 5.2, and Zod.
+A full-stack TypeScript example using React 19, Express 5, React Router, TanStack Query, and Zod, with session-based authentication and shared runtime validation.
 
 ## 🏗 Architecture
 

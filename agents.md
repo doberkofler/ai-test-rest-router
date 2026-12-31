@@ -1,4 +1,4 @@
-# AI Development Guidelines - Test REST Router
+# AI Development Guidelines - example-react-express
 
 Always keep this file updated when the project changes.
 
