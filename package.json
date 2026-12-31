@@ -15,18 +15,15 @@
 		"test:e2e:report": "playwright show-report",
 		"verify": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test && pnpm run test:coverage && pnpm run test:e2e"
 	},
-	"dependencies": {
-		"zod": "^4.6.7"
-	},
 	"devDependencies": {
-		"@playwright/test": "^1.66.1",
-		"@types/node": "^26.6.12",
-		"eslint-plugin-regexp": "^3.3.3",
-		"oxfmt": "^0.85.0",
-		"oxlint": "^1.100.0",
-		"oxlint-tsgolint": "^7.1.2000",
-		"typescript": "^7.1.2",
-		"vitest": "^5.1.2"
+		"@playwright/test": "1.66.1",
+		"@types/node": "26.6.12",
+		"eslint-plugin-regexp": "3.3.3",
+		"oxfmt": "0.85.0",
+		"oxlint": "1.100.0",
+		"oxlint-tsgolint": "7.1.2000",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	},
 	"packageManager": "pnpm@12.31.0"
 }

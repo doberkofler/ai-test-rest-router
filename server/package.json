@@ -13,22 +13,22 @@
 	},
 	"dependencies": {
 		"@shared/logic": "workspace:*",
-		"cookie-parser": "^1.4.7",
-		"cors": "^2.8.6",
-		"express": "^5.3.0",
-		"helmet": "^9.0.0",
-		"morgan": "^1.12.1",
-		"zod": "^4.6.7"
+		"cookie-parser": "1.4.7",
+		"cors": "2.8.6",
+		"express": "5.3.0",
+		"helmet": "9.0.0",
+		"morgan": "1.12.1",
+		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"@types/cookie-parser": "^1.4.10",
-		"@types/cors": "^2.8.19",
-		"@types/express": "^5.0.6",
-		"@types/morgan": "^1.9.10",
-		"@types/supertest": "^7.2.1",
-		"@vitest/browser-playwright": "^5.1.2",
-		"@vitest/coverage-v8": "^5.1.2",
-		"@vitest/eslint-plugin": "^1.6.30",
-		"supertest": "^7.3.2"
+		"@types/cookie-parser": "1.4.10",
+		"@types/cors": "2.8.19",
+		"@types/express": "5.0.6",
+		"@types/morgan": "1.9.10",
+		"@types/supertest": "7.2.1",
+		"@vitest/browser-playwright": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"@vitest/eslint-plugin": "1.6.30",
+		"supertest": "7.3.2"
 	}
 }
